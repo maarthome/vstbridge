@@ -316,6 +316,11 @@ phase_install() {
         warn "Debian's 'wine' is installed and will be replaced (both own /usr/bin/wine)"
     fi
 
+    # mktemp -d gives 0700 root-only; apt drops to the _apt user to verify local
+    # files and warns it cannot read them, then installs unsandboxed. Readable
+    # dir, readable files, no warning.
+    chmod -R a+rX "$dl"
+
     say "Installing"
     apt-get update
     apt-get install -y "${debs[@]}"
